@@ -145,6 +145,55 @@ try {
 
     $leadId = $pdo->lastInsertId();
 
+    // Логируем согласие в отдельную таблицу для аудита по 152-ФЗ
+    $consentText = "Я даю согласие на обработку моих персональных данных в соответствии с Политикой конфиденциальности и ФЗ-152 «О персональных данных».";
+
+    $consentSql = "INSERT INTO consent_logs (
+        lead_id,
+        email,
+        consent_type,
+        consent_given,
+        consent_text,
+        consent_version,
+        ip_address,
+        user_agent,
+        created_at
+    ) VALUES (
+        :lead_id,
+        :email,
+        'personal_data',
+        1,
+        :consent_text,
+        '1.0',
+        :ip_address,
+        :user_agent,
+        NOW()
+    )";
+
+    $consentStmt = $pdo->prepare($consentSql);
+    $consentStmt->execute([
+        ':lead_id' => $leadId,
+        ':email' => $email,
+        ':consent_text' => $consentText,
+        ':ip_address' => $ip,
+        ':user_agent' => substr($userAgent, 0, 500),
+    ]);
+
+    // Если дано согласие на маркетинг - тоже логируем
+    if ($marketingConsent) {
+        $marketingText = "Я согласен получать информационные и рекламные материалы.";
+        $consentStmt->execute([
+            ':lead_id' => $leadId,
+            ':email' => $email,
+            ':consent_text' => $marketingText,
+            ':ip_address' => $ip,
+            ':user_agent' => substr($userAgent, 0, 500),
+        ]);
+
+        // Обновляем тип согласия для второй записи
+        $pdo->exec("UPDATE consent_logs SET consent_type = 'marketing' WHERE id = LAST_INSERT_ID()");
+    }
+
     // Отправляем уведомление на email администратора (опционально)
     sendAdminNotification($leadId, $name, $email, $phone);
 

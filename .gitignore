@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# API logs and config (production values)
+api/logs/
+api/config.local.php
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

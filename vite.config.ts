@@ -8,6 +8,13 @@ export default defineConfig(({ mode }) => {
       server: {
         port: 3000,
         host: '0.0.0.0',
+        // Прокси для локальной разработки с PHP backend
+        proxy: {
+          '/api': {
+            target: 'http://localhost:8080', // Локальный PHP сервер
+            changeOrigin: true,
+          }
+        }
       },
       plugins: [react()],
       define: {
@@ -18,6 +25,8 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
-      }
+      },
+      // Копирование .htaccess при сборке
+      publicDir: 'public',
     };
 });

@@ -1,0 +1,20 @@
+# Защита конфигурационных файлов
+<Files "config.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Запрет доступа к SQL файлам
+<FilesMatch "\.(sql|log)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Запрет листинга директорий
+Options -Indexes
+
+# Защита папки logs
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^logs/ - [F,L]
+</IfModule>
